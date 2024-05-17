@@ -1,7 +1,78 @@
 
 # Compilation
 
-Error: too few arguments or incompatible arguments when `make measurement_standard`
+
+## 2024.05.17 - UDpipe has no member names
+
+`make measurement_standard` failed as unknown member names in UDpipe
+
+```
+In file included from src/include/udpipe_interface.cpp:1:0:
+src/include/udpipe_interface.hpp:14:48: error: no ‘std::__cxx11::string& ufal::udpipe::pipeline::get_input()’ member function declared in class ‘ufal::udpipe::pipeline’
+ std::string& ufal::udpipe::pipeline::get_input(){return input;}
+                                                ^
+src/include/udpipe_interface.hpp:15:49: error: no ‘std::__cxx11::string& ufal::udpipe::pipeline::get_tagger()’ member function declared in class ‘ufal::udpipe::pipeline’
+ std::string& ufal::udpipe::pipeline::get_tagger(){return tagger;}
+                                                 ^
+src/include/udpipe_interface.hpp:16:49: error: no ‘std::__cxx11::string& ufal::udpipe::pipeline::get_parser()’ member function declared in class ‘ufal::udpipe::pipeline’
+ std::string& ufal::udpipe::pipeline::get_parser(){return parser;}
+                                                 ^
+src/include/udpipe_interface.hpp:17:49: error: no ‘std::__cxx11::string& ufal::udpipe::pipeline::get_output()’ member function declared in class ‘ufal::udpipe::pipeline’
+ std::string& ufal::udpipe::pipeline::get_output(){return output;}
+                                                 ^
+In file included from src/include/udpipe_interface.cpp:1:0:
+src/include/udpipe_interface.hpp: In function ‘void udpipe_pipeline_print_global_info()’:
+src/include/udpipe_interface.hpp:63:48: error: ‘class ufal::udpipe::pipeline’ has no member named ‘get_input’; did you mean ‘set_input’?
+  std::cout << "get input:" << global_pipeline->get_input() << std::endl;
+                                                ^~~~~~~~~
+                                                set_input
+src/include/udpipe_interface.hpp:64:49: error: ‘class ufal::udpipe::pipeline’ has no member named ‘get_tagger’; did you mean ‘set_tagger’?
+  std::cout << "get tagger:" << global_pipeline->get_tagger() << std::endl;
+                                                 ^~~~~~~~~~
+                                                 set_tagger
+src/include/udpipe_interface.hpp:65:49: error: ‘class ufal::udpipe::pipeline’ has no member named ‘get_parser’; did you mean ‘set_parser’?
+  std::cout << "get parser:" << global_pipeline->get_parser() << std::endl;
+                                                 ^~~~~~~~~~
+                                                 set_parser
+src/include/udpipe_interface.hpp:66:49: error: ‘class ufal::udpipe::pipeline’ has no member named ‘get_output’; did you mean ‘set_output’?
+  std::cout << "get output:" << global_pipeline->get_output() << std::endl;
+                                                 ^~~~~~~~~~
+                                                 set_output
+make: *** [makefile:149: obj_udpipe_interface] Error 1
+```
+
+
+## 2024.05.17 - undefined reference UDpipe
+
+`make measurement_standard` broke after UDpipe feature is introduced. 
+
+```
+In file included from src/include/jsonl/parser.h:60:0,
+                 from src/main_measurement.c:39:
+src/include/sanitize.h: In function ‘sanitize_for_shell’:
+src/include/sanitize.h:16:16: warning: comparison between signed and unsigned integer expressions [-Wsign-compare]
+  for(i = 0 ; i < n ; i++){
+                ^
+src/include/sanitize.h:17:12: warning: comparison between signed and unsigned integer expressions [-Wsign-compare]
+   if(j + 2 >= alloc_size){alloc_size += 1024; (*z) = realloc((*z), alloc_size * sizeof(char)); if((*z) == NULL){perror("failed to realloc\n"); return 1;}}
+            ^~
+/usr/lib64/gcc/x86_64-suse-linux/7/../../../../x86_64-suse-linux/bin/ld: /tmp/ccLxlGg4.o: in function `transform_to_pipes':
+main_measurement.c:(.text+0x9d75): undefined reference to `udpipe_pipeline_process'
+/usr/lib64/gcc/x86_64-suse-linux/7/../../../../x86_64-suse-linux/bin/ld: /tmp/ccLxlGg4.o: in function `launch_udpipe':
+main_measurement.c:(.text+0x9da1): undefined reference to `udpipe_pipeline_process'
+/usr/lib64/gcc/x86_64-suse-linux/7/../../../../x86_64-suse-linux/bin/ld: /tmp/ccLxlGg4.o: in function `iterate_document_current_token':
+main_measurement.c:(.text+0x9eed): undefined reference to `udpipe_pipeline_process'
+/usr/lib64/gcc/x86_64-suse-linux/7/../../../../x86_64-suse-linux/bin/ld: /tmp/ccLxlGg4.o: in function `main':
+main_measurement.c:(.text.startup+0xc2e): undefined reference to `ensure_proper_udpipe_pipeline_size'
+/usr/lib64/gcc/x86_64-suse-linux/7/../../../../x86_64-suse-linux/bin/ld: main_measurement.c:(.text.startup+0xdaa): undefined reference to `udpipe_pipeline_create_global'
+/usr/lib64/gcc/x86_64-suse-linux/7/../../../../x86_64-suse-linux/bin/ld: main_measurement.c:(.text.startup+0xdb1): undefined reference to `udpipe_pipeline_print_global_info'
+collect2: error: ld returned 1 exit status
+make: *** [makefile:167: measurement_standard] Error 1
+```
+
+
+
+[x] Error: too few arguments or incompatible arguments when `make measurement_standard`
 
 ```
 gcc --version
