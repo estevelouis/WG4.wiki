@@ -1,6 +1,60 @@
 
 # Compilation
 
+## 2024.06.27 - comiplation failed with NATIVE=1 AVX=1
+`make all OPTIM=1 COMPILER=GNU` works.
+
+rm -r build ; make all NATIVE=1 AVX=1 OPTIM=1 COMPILER=GNU
+
+```
+INFO: Creating "\033[1m\033[32mbuild\033[0m"
+INFO: Creating "\033[1m\033[32mbuild/cupt\033[0m"
+INFO: Creating "\033[1m\033[32mbuild/jsonl\033[0m"
+INFO: Creating "\033[1m\033[32mbuild/sorted_array\033[0m"
+INFO: Creating "\033[1m\033[32mbuild/unicode\033[0m"
+INFO: Creating "\033[1m\033[32mbuild/cfgparser\033[0m"
+INFO: Creating "\033[1m\033[32mbuild/udpipe/interface\033[0m"
+INFO: Building "\033[1m\033[32mbuild/cpu.o\033[0m" from "\033[1m\033[34msrc/target/cpu.c\033[0m"
+INFO: Building "\033[1m\033[32mbuild/graph.o\033[0m" from "\033[1m\033[34msrc/target/graph.c\033[0m"
+src/target/graph.c: In function ‘iterate_iterative_state_pairwise_from_graph_avx_thread’:
+src/target/graph.c:1723:10: warning: AVX vector return without AVX enabled changes the ABI [-Wpsabi]
+   __m256 avx_sum = _mm256_setzero_ps();
+          ^~~~~~~
+In file included from /usr/lib64/gcc/x86_64-suse-linux/7/include/immintrin.h:41:0,
+                 from src/target/graph.c:29:
+/usr/lib64/gcc/x86_64-suse-linux/7/include/avxintrin.h:1228:1: error: inlining failed in call to always_inline ‘_mm256_setzero_ps’: target specific option mismatch
+ _mm256_setzero_ps (void)
+ ^~~~~~~~~~~~~~~~~
+src/target/graph.c:1723:10: note: called from here
+   __m256 avx_sum = _mm256_setzero_ps();
+          ^~~~~~~
+In file included from /usr/lib64/gcc/x86_64-suse-linux/7/include/immintrin.h:41:0,
+                 from src/target/graph.c:29:
+/usr/lib64/gcc/x86_64-suse-linux/7/include/avxintrin.h:147:1: error: inlining failed in call to always_inline ‘_mm256_add_ps’: target specific option mismatch
+ _mm256_add_ps (__m256 __A, __m256 __B)
+ ^~~~~~~~~~~~~
+src/target/graph.c:1727:13: note: called from here
+     avx_sum = _mm256_add_ps(avx_sum, _mm256_loadu_ps(&(vector[j])));
+     ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/lib64/gcc/x86_64-suse-linux/7/include/immintrin.h:41:0,
+                 from src/target/graph.c:29:
+/usr/lib64/gcc/x86_64-suse-linux/7/include/avxintrin.h:896:1: error: inlining failed in call to always_inline ‘_mm256_loadu_ps’: target specific option mismatch
+ _mm256_loadu_ps (float const *__P)
+ ^~~~~~~~~~~~~~~
+src/target/graph.c:1727:15: note: called from here
+     avx_sum = _mm256_add_ps(avx_sum, _mm256_loadu_ps(&(vector[j])));
+               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/lib64/gcc/x86_64-suse-linux/7/include/immintrin.h:41:0,
+                 from src/target/graph.c:29:
+/usr/lib64/gcc/x86_64-suse-linux/7/include/avxintrin.h:902:1: error: inlining failed in call to always_inline ‘_mm256_storeu_ps’: target specific option mismatch
+ _mm256_storeu_ps (float *__P, __m256 __A)
+ ^~~~~~~~~~~~~~~~
+src/target/graph.c:1733:3: note: called from here
+   _mm256_storeu_ps(local_vec, avx_sum);
+   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+make: *** [makefile:311: build/graph.o] Error 1
+```
+
 
 ## 2024.05.17 - UDpipe has no member names
 
